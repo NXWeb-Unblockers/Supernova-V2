@@ -1,6 +1,5 @@
 ---
 import Navbar from "../layouts/nav.astro";
-import ProxySettings from "../components/settings/ProxySettings.vue";
 import IconSettings from "../components/settings/IconSettings.vue";
 import TitleSettings from "../components/settings/TitleSettings.vue";
 import classroomImage from "../assets/pics/classroom.webp";
@@ -10,7 +9,6 @@ import googleImage from "../assets/pics/google.webp";
 ---
 
 <Navbar>
-  <ProxySettings client:load />
   <IconSettings
     classroomimg={classroomImage.src}
     driveimg={driveImage.src}

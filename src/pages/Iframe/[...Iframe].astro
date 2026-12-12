@@ -1,7 +1,7 @@
 ---
-export const prerender = false;
-import "../../assets/global.css";
-import LoadingScreen from "../../components/loader.astro";
+export const prerender = false
+import '../../assets/global.css'
+import LoadingScreen from '../../components/loader.astro'
 ---
 
 <div class="fixed inset-0 flex justify-center items-center">
@@ -9,24 +9,51 @@ import LoadingScreen from "../../components/loader.astro";
 </div>
 <iframe id="iframe" class="w-screen h-screen absolute z-10"></iframe>
 
+<script src="/scramjet/scramjet.js" is:inline></script>
+<script src="/controller/controller.api.js" is:inline></script>
+
 <script>
-  import { setFavicon, defaultConfig } from "../../assets/stuff";
-  import { initTransport } from "../../assets/baremux";
+  import { setFavicon } from '../../assets/stuff'
+  import { Controller } from '@mercuryworkshop/scramjet-controller'
+  import LibcurlClient from '@mercuryworkshop/libcurl-transport'
+  import { HttpCachePlugin } from '@mercuryworkshop/scramjet-utils'
 
-  const title = localStorage.getItem("title") || "Google";
-  const icon = localStorage.getItem("icon") || "/pics/favicon/google.ico";
-  document.title = title;
-  setFavicon(icon);
+  const title = localStorage.getItem('title') || 'Google'
+  const icon = localStorage.getItem('icon') || '/pics/favicon/google.ico'
+  document.title = title
+  setFavicon(icon)
 
-  async function go() {
-    await initTransport(
-      localStorage.getItem("transport") || defaultConfig.transport
-    );
-    const url = window.location.pathname.substring(7) + window.location.search;
-    const iframe = document.getElementById("iframe") as HTMLIFrameElement;
-    if (iframe) {
-      iframe.src = url;
+  const path = window.location.pathname.slice('/Iframe'.length)
+  const iframe = document.getElementById('iframe') as HTMLIFrameElement
+
+  if (path.startsWith('/sj/')) {
+    const url = decodeURIComponent(path.slice('/sj/'.length)) + window.location.search
+
+    async function getServiceWorker() {
+      const registration = await navigator.serviceWorker.register('/sw.js')
+      await navigator.serviceWorker.ready
+      return navigator.serviceWorker.controller ?? registration.active
     }
+
+    const wispUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/wisp/'
+
+    const controller = new Controller({
+      serviceworker: await getServiceWorker(),
+      transport: new LibcurlClient({ wisp: wispUrl }),
+      // config: {
+      //   prefix: '/~/sj/',
+      //   scramjetPath: '/sj/scramjet.js',
+      //   wasmPath: '/sj/scramjet.wasm'
+      // },
+    })
+    await controller.wait()
+
+    const frame = controller.createFrame(iframe, {
+      plugins: [new HttpCachePlugin()],
+    })
+
+    frame.go(url)
+  } else {
+    iframe.src = path + window.location.search
   }
-  go();
 </script>

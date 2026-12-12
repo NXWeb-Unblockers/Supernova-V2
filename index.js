@@ -2,21 +2,15 @@ import 'dotenv/config'
 import express from 'express'
 import proxy from 'express-http-proxy'
 import ExpressMongoSanitize from 'express-mongo-sanitize'
-import { createBareServer } from '@tomphttp/bare-server-node'
-import { epoxyPath } from '@mercuryworkshop/epoxy-transport'
-import { libcurlPath } from '@mercuryworkshop/libcurl-transport'
-import { bareModulePath } from '@mercuryworkshop/bare-as-module3'
-import { baremuxPath } from '@mercuryworkshop/bare-mux/node'
-import { scramjetPath } from '@mercuryworkshop/scramjet/path'
-import { uvPath } from '@titaniumnetwork-dev/ultraviolet'
-import { Socket } from 'node:net'
+import { scramjetPath } from "@mercuryworkshop/scramjet/path";
+import { controllerPath } from "@mercuryworkshop/scramjet-controller/path";
 import { createServer } from 'node:http'
 import { hostname } from 'node:os'
 import url from 'node:url'
-import { server as wisp } from "@mercuryworkshop/wisp-js/server";
+import { server as wisp, logging } from "@mercuryworkshop/wisp-js/server";
 
+logging.set_level(logging.WARN);
 
-const bare = createBareServer('/bare/')
 const app = express()
 
 app.use(express.json())
@@ -42,17 +36,13 @@ const loadHandler = async () => {
 await loadHandler()
 
 app.use(express.static('dist/astro/client/'))
-app.use('/uv/', express.static(uvPath))
-app.use('/scramjet/', express.static(scramjetPath))
-app.use('/epoxy/', express.static(epoxyPath))
-app.use('/libcurl/', express.static(libcurlPath))
-app.use('/bareasmodule/', express.static(bareModulePath))
-app.use('/baremux/', express.static(baremuxPath))
+app.use("/scramjet/", express.static(scramjetPath));
+app.use("/controller/", express.static(controllerPath));
 
 app.use(
   '/cdn',
   proxy(`https://3kh0-assets.nxweb.xyz`, {
-    proxyReqPathResolver: () => req.url,
+    proxyReqPathResolver: (req) => req.url,
   }),
 )
 
@@ -69,19 +59,11 @@ app.use((req, res) => {
 const server = createServer()
 
 server.on('request', (req, res) => {
-  if (bare.shouldRoute(req)) {
-    bare.routeRequest(req, res)
-  } else {
-    app(req, res)
-  }
+  app(req, res)
 })
 
 server.on('upgrade', (req, socket, head) => {
-  if (bare.shouldRoute(req)) {
-    bare.routeUpgrade(req, socket, head)
-  } else if (req.url && req.url.endsWith('/wisp/')) {
-    wisp.routeRequest(req, socket, head)
-  } else socket.end()
+  wisp.routeRequest(req, socket, head);
 })
 
 server.on('listening', () => {
@@ -108,7 +90,6 @@ process.on('SIGTERM', shutdown)
 function shutdown() {
   console.log('SIGTERM signal received: closing HTTP server')
   server.close()
-  bare.close()
   process.exit(0)
 }
 

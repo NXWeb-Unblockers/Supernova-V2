@@ -1,6 +1,6 @@
 # Supernova
 
-Supernova is an Ultraviolet and Scramjet based proxy
+Supernova is a Scramjet based proxy
 
 ### Docker: (Recommended)
 

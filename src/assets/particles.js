@@ -14,29 +14,32 @@ export async function startParticles() {
     },
     fpsLimit: 45,
     particles: {
-      color: {
-        value: [
-          '#00ffff', // Cyan
-          '#4169e1', // Royal Blue
-          '#ffd700', // Gold
-          '#ff4500', // Orange Red
-          '#ff0000', // Pure Red
-          '#77ccff', // Light Blue
-          '#ff8800', // Dark Orange
-          '#6600cc', // Deep Purple
-          '#9933ff', // Bright Purple
-          '#0000cc', // Deep Blue
-          '#cc33ff', // Light Purple
-          '#0066ff', // Blue
-          '#00ccff', // Light Blue
-          '#ccffff', // Light Cyan
-        ],
+      paint: {
+        color: {
+          value: [
+            '#00ffff', // Cyan
+            '#4169e1', // Royal Blue
+            '#ffd700', // Gold
+            '#ff4500', // Orange Red
+            '#ff0000', // Pure Red
+            '#77ccff', // Light Blue
+            '#ff8800', // Dark Orange
+            '#6600cc', // Deep Purple
+            '#9933ff', // Bright Purple
+            '#0000cc', // Deep Blue
+            '#cc33ff', // Light Purple
+            '#0066ff', // Blue
+            '#00ccff', // Light Blue
+            '#ccffff', // Light Cyan
+          ],
+        },
       },
       number: {
         value: 800,
         density: {
           enable: true,
-          value_area: 800,
+          width: 1920,
+          height: 1080,
         },
       },
       move: {
@@ -53,46 +56,12 @@ export async function startParticles() {
         },
       },
       opacity: {
-        value: {
-          min: 0.3,
-          max: 1,
-        },
-        animation: {
-          enable: true,
-          speed: 0.5,
-          sync: false,
-          startValue: 'random',
-          minimumValue: 0.1,
-        },
+        value: 1,
       },
       size: {
         value: {
           min: 1,
           max: 4,
-        },
-        animation: {
-          enable: true,
-          speed: 1,
-          sync: false,
-          startValue: 'random',
-          minimumValue: 0.5,
-        },
-      },
-      effect: {
-        type: 'twinkle',
-        options: {
-          twinkle: {
-            lines: {
-              enable: true,
-              frequency: 0.2,
-              opacity: 1,
-            },
-            particles: {
-              enable: true,
-              frequency: 0.2,
-              opacity: 1,
-            },
-          },
         },
       },
     },

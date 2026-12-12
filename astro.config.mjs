@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
+import { defineConfig, sessionDrivers } from 'astro/config'
 import vue from '@astrojs/vue'
 import tailwindcss from '@tailwindcss/vite'
 import node from '@astrojs/node'
@@ -22,14 +22,12 @@ export default defineConfig({
     mode: 'middleware',
   }),
   session: {
-    driver: 'mongodb',
-    ttl: 60 * 60 * 12, // 12 hour
-    options: {
+    driver: sessionDrivers.mongodb({
       //make the connection string work
       connectionString: process.env.DATABASE_CONNECTION_STRING || 'mongodb://mongodb:27017',
       databaseName: process.env.DATABASE_NAME || 'supernova',
       collectionName: 'session',
-    },
+    }),
     cookie: {
       name: 'hjbksdfbhjksdfbhjkdsfbhjfgdssdf',
     },
